@@ -18,10 +18,9 @@ struct Exam: Identifiable, Codable {
 
 /// The mode of an exam as sent by the Artemis server.
 ///
-/// Servers before Artemis 11 send `TEST` and `TEST_WITH_SUPERVISED_SESSION`, which the server renamed to
-/// `PRACTICE` and `PRACTICE_WITH_SUPERVISED_SESSION`. Both spellings are accepted. A mode this app does not know
-/// decodes as `unknown` instead of failing, because one unreadable exam would otherwise keep the whole exam list
-/// from loading.
+/// Artemis 10.8 and older send `TEST` and `TEST_WITH_SUPERVISED_SESSION`, which Artemis 10.9 renamed to `PRACTICE`
+/// and `PRACTICE_WITH_SUPERVISED_SESSION`. Both spellings are accepted. A mode this app does not know decodes as
+/// `unknown` instead of failing, because one unreadable exam would otherwise keep the whole exam list from loading.
 enum ExamMode: Codable, Equatable {
     case real
     case practice
