@@ -56,6 +56,24 @@ struct ExamListView: View {
 }
 
 private extension ExamListView {
+    func label(for examMode: ExamMode?) -> String {
+        switch examMode {
+        case .practice, .practiceSupervisedSession:
+            "Practice Exam"
+        case .real, .unknown, nil:
+            "Exam"
+        }
+    }
+
+    func color(for examMode: ExamMode?) -> Color {
+        switch examMode {
+        case .practice, .practiceSupervisedSession:
+            .blue
+        case .real, .unknown, nil:
+            .green
+        }
+    }
+
     func list(exams: [Exam]) -> some View {
         List(exams) { exam in
             NavigationLink(value: exam) {
@@ -69,10 +87,10 @@ private extension ExamListView {
                             .bold()
                     }
                     HStack(spacing: 16) {
-                        Text(exam.examMode == .real ? "Exam" : "Test Exam")
+                        Text(label(for: exam.examMode))
                             .padding(.vertical, 2)
                             .padding(.horizontal, 4)
-                            .background(exam.examMode == .real ? Color.green : Color.blue)
+                            .background(color(for: exam.examMode))
                             .foregroundColor(.white)
                             .cornerRadius(4)
                         HStack(spacing: 0) {
