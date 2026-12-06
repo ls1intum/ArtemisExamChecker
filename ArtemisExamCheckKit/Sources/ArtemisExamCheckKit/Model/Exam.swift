@@ -16,10 +16,44 @@ struct Exam: Identifiable, Codable {
     var examMode: ExamMode?
 }
 
-enum ExamMode: String, Codable {
-    case real = "REAL"
-    case test = "TEST"
-    case testSupervisedSession = "TEST_WITH_SUPERVISED_SESSION"
+/// The mode of an exam as sent by the Artemis server.
+///
+/// Artemis 10.8 and older send `TEST` and `TEST_WITH_SUPERVISED_SESSION`, which Artemis 10.9 renamed to `PRACTICE`
+/// and `PRACTICE_WITH_SUPERVISED_SESSION`. Both spellings are accepted. A mode this app does not know decodes as
+/// `unknown` instead of failing, because one unreadable exam would otherwise keep the whole exam list from loading.
+enum ExamMode: Codable, Equatable {
+    case real
+    case practice
+    case practiceSupervisedSession
+    case unknown
+
+    init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(String.self)
+        switch value {
+        case "REAL":
+            self = .real
+        case "PRACTICE", "TEST":
+            self = .practice
+        case "PRACTICE_WITH_SUPERVISED_SESSION", "TEST_WITH_SUPERVISED_SESSION":
+            self = .practiceSupervisedSession
+        default:
+            self = .unknown
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .real:
+            try container.encode("REAL")
+        case .practice:
+            try container.encode("PRACTICE")
+        case .practiceSupervisedSession:
+            try container.encode("PRACTICE_WITH_SUPERVISED_SESSION")
+        case .unknown:
+            try container.encodeNil()
+        }
+    }
 }
 
 struct AttendanceCheckerAppExamInformationDTO: Codable {
