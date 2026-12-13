@@ -9,7 +9,7 @@ import Foundation
 import APIClient
 import Common
 
-class ExamServiceImpl: ExamService {
+final class ExamServiceImpl: ExamService {
 
     private let client = APIClient()
 

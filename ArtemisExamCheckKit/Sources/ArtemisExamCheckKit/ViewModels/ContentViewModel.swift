@@ -6,44 +6,35 @@
 //
 
 import Foundation
-import Combine
+import Observation
 import UserStore
 
-class ContentViewModel: ObservableObject {
+@MainActor
+@Observable
+class ContentViewModel {
 
-    @Published var isLoggedIn = false
-    @Published var updateRequirement: UpdateRequirement = .upToDate
+    var isLoggedIn = UserSessionFactory.shared.isLoggedIn
+    var updateRequirement: UpdateRequirement = .upToDate
 
-    private var recommendationDismissed = false
+    @ObservationIgnored private var recommendationDismissed = false
 
-    private var cancellables: Set<AnyCancellable> = Set()
-
-    init() {
-        UserSessionFactory.shared.objectWillChange.sink {
-            DispatchQueue.main.async { [weak self] in
-                guard let self else {
-                    return
-                }
-                let wasLoggedIn = self.isLoggedIn
-                self.isLoggedIn = UserSessionFactory.shared.isLoggedIn
-                if self.isLoggedIn && !wasLoggedIn {
-                    Task {
-                        await self.checkForUpdate()
-                    }
+    /// Follows the login of the user session until the task that runs it is cancelled, and asks for the required version
+    /// whenever the user logs in.
+    func observeLogin() async {
+        var previous: Bool?
+        for await loggedIn in Observations({ UserSessionFactory.shared.isLoggedIn }) {
+            isLoggedIn = loggedIn
+            if loggedIn && previous != true {
+                // Not awaited, so that a logout during the request still shows the login screen at once.
+                Task {
+                    await checkForUpdate()
                 }
             }
-        }.store(in: &cancellables)
-
-        isLoggedIn = UserSessionFactory.shared.isLoggedIn
-        if isLoggedIn {
-            Task {
-                await checkForUpdate()
-            }
+            previous = loggedIn
         }
     }
 
     /// Asks the server which versions of this app it accepts. A recommended update is shown once per start of the app.
-    @MainActor
     func checkForUpdate() async {
         guard isLoggedIn else {
             return
@@ -56,7 +47,6 @@ class ContentViewModel: ObservableObject {
     }
 
     /// Only a recommended update can be dismissed, a required one stays.
-    @MainActor
     func dismissRecommendation() {
         guard updateRequirement == .recommendsUpdate else {
             return

@@ -10,7 +10,7 @@ import Login
 
 public struct ContentView: View {
 
-    @StateObject var viewModel = ContentViewModel()
+    @State private var viewModel = ContentViewModel()
     @Environment(\.scenePhase)
     private var scenePhase
 
@@ -23,6 +23,9 @@ public struct ContentView: View {
             } else {
                 LoginView()
             }
+        }
+        .task {
+            await viewModel.observeLogin()
         }
         .sheet(isPresented: presentUpdateSheet) {
             UpdateRequiredView(updateRequirement: viewModel.updateRequirement) {

@@ -12,7 +12,7 @@ import SwiftUI
 
 struct ExamListView: View {
 
-    @StateObject private var viewModel = ExamListViewModel()
+    @State private var viewModel = ExamListViewModel()
 
     var body: some View {
         NavigationStack {

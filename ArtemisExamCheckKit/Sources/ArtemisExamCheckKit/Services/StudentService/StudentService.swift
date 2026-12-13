@@ -8,7 +8,7 @@
 import Foundation
 import Common
 
-protocol StudentService {
+protocol StudentService: Sendable {
     func saveStudent(student: ExamUserDTO, examId: Int, courseId: Int) async -> DataState<ExamUserDTO>
 }
 
