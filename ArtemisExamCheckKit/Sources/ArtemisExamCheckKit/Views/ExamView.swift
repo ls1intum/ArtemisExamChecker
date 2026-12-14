@@ -19,7 +19,7 @@ struct ExamView: View {
 
     init(exam: Exam) {
         self._viewModel = State(initialValue: ExamViewModel(courseId: exam.course.id, examId: exam.id))
-        self._supervisionViewModel = State(initialValue: ExamSupervisionViewModel(examId: exam.id))
+        self._supervisionViewModel = State(initialValue: ExamSupervisionViewModel(courseId: exam.course.id, examId: exam.id))
     }
 
     var widthPercentage: Double {

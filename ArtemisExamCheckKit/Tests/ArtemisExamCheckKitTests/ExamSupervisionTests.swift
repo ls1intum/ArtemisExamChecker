@@ -50,7 +50,20 @@ struct ExamSupervisionViewModelTests {
         service: SpyExamSupervisionService,
         isEditor: Bool
     ) -> ExamSupervisionViewModel {
-        ExamSupervisionViewModel(examId: 42, service: service, isEditor: { isEditor })
+        ExamSupervisionViewModel(courseId: 7, examId: 42, service: service, isEditor: { _ in isEditor })
+    }
+
+    @Test func theRoleIsCheckedInTheCourseOfTheExam() async {
+        let service = SpyExamSupervisionService(access: .allowed(ExamSupervisionContextDTO()))
+        var checkedCourseIds: [Int] = []
+        let viewModel = ExamSupervisionViewModel(courseId: 7, examId: 42, service: service, isEditor: {
+            checkedCourseIds.append($0)
+            return true
+        })
+
+        await viewModel.load()
+
+        #expect(checkedCourseIds == [7])
     }
 
     @Test func anEditorWhoSupervisesTheExamSeesTheTab() async {
