@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "ArtemisExamCheckKit",
     platforms: [
-        .iOS(.v18)
+        .iOS(.v26)
     ],
     products: [
         // Products define the executables and libraries a package produces, making them visible to other packages.
@@ -15,7 +15,7 @@ let package = Package(
             targets: ["ArtemisExamCheckKit"])
     ],
     dependencies: [
-        .package(url: "https://github.com/ls1intum/artemis-ios-core-modules", from: "21.2.1")
+        .package(url: "https://github.com/ls1intum/artemis-ios-core-modules", from: "25.0.0")
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
@@ -34,6 +34,5 @@ let package = Package(
             name: "ArtemisExamCheckKitTests",
             dependencies: ["ArtemisExamCheckKit"])
     ],
-    // TODO: Eventually upgrade
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )

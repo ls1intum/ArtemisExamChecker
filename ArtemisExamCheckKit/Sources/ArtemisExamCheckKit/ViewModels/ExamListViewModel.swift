@@ -11,16 +11,17 @@ import Foundation
 import UserStore
 
 @MainActor
-class ExamListViewModel: ObservableObject {
+@Observable
+class ExamListViewModel {
 
-    @Published var exams: DataState<[Exam]> = .loading
+    var exams: DataState<[Exam]> = .loading
 
-    @Published var error: UserFacingError? {
+    var error: UserFacingError? {
         didSet {
             showError = error != nil
         }
     }
-    @Published var showError = false
+    var showError = false
 
     init() {
         Task {

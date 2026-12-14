@@ -9,12 +9,12 @@ import Foundation
 import APIClient
 import Common
 
-class StudentServiceImpl: StudentService {
+final class StudentServiceImpl: StudentService {
 
     private let client = APIClient()
 
     func saveStudent(student: ExamUserDTO, examId: Int, courseId: Int) async -> DataState<ExamUserDTO> {
-        let request = MultipartFormDataRequest(path: "api/exam/courses/\(courseId)/exams/\(examId)/exam-users")
+        var request = MultipartFormDataRequest(path: "api/exam/courses/\(courseId)/exams/\(examId)/exam-users")
         if let signing = student.signing {
             request.addDataField(named: "file", filename: "\(student.login ?? "missing").png", data: signing, mimeType: "image/png")
         }
