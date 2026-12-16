@@ -9,6 +9,7 @@ import Common
 import PencilKit
 import SwiftUI
 
+@MainActor
 @Observable
 class StudentDetailViewModel {
     var didCheckImage: Bool
@@ -89,7 +90,7 @@ extension StudentDetailViewModel {
 
         var imageData: Data?
         if let canvas, !canvas.drawing.bounds.isEmpty {
-            let signingImage = canvas.drawing.image(from: canvas.bounds, scale: UIScreen.main.scale)
+            let signingImage = canvas.drawing.image(from: canvas.bounds, scale: canvas.traitCollection.displayScale)
             imageData = signingImage.pngData()
         }
 

@@ -8,7 +8,7 @@
 import Foundation
 import Common
 
-protocol ExamService {
+protocol ExamService: Sendable {
     func getActiveExams() async -> DataState<[Exam]>
     func getFullExam(for courseId: Int, and examId: Int) async -> DataState<AttendanceCheckerAppExamInformationDTO>
     func attendanceCheck(for courseId: Int, and examId: Int, with login: String) async -> DataState<ExamAttendanceCheckEventDTO>

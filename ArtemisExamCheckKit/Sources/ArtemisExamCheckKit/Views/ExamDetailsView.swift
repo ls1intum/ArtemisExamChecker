@@ -5,6 +5,8 @@
 //  Created by Anian Schleyer on 22.10.25.
 //
 
+import Common
+import DesignLibrary
 import SwiftUI
 
 struct ExamDetailsView: View {
@@ -79,10 +81,10 @@ private struct HintsView: View {
             hintRow(title: "Legend") {
                 Group {
                     let circle = Text(Image(systemName: "circle.fill"))
-                    circle.foregroundStyle(.green) + Text(" Complete check-in")
-                    circle.foregroundStyle(.orange) + Text(" Incomplete/incorrect check-in")
-                    circle.foregroundStyle(.blue) + Text(" Occupied seat, no attendance checked")
-                    circle.foregroundStyle(.gray) + Text(" Empty seat")
+                    Text("\(circle.foregroundStyle(.green)) Complete check-in")
+                    Text("\(circle.foregroundStyle(.orange)) Incomplete/incorrect check-in")
+                    Text("\(circle.foregroundStyle(.blue)) Occupied seat, no attendance checked")
+                    Text("\(circle.foregroundStyle(.gray)) Empty seat")
                 }
             }
         }

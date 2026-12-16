@@ -22,3 +22,24 @@ More information about the `Core Module` can be found [here](https://github.com/
 ![Subsystem decomposition of the Exam Checker application](docs/EXAM-CHECKER-subsystem.png)
 
 *Figure: Subsystem decomposition of the `Exam Checker` application.*
+
+## Development
+
+The project needs Xcode 27.3 or later with Swift 6.4.3 and the iOS 26 SDK. The code lives in the Swift package `ArtemisExamCheckKit`, and the app target `ArtemisExamCheck` only hosts it. The project uses the new Xcode project format (`project.xcproj`), and the package enables the language features that Swift 7 turns on by default.
+
+```sh
+scripts/test.sh          # builds and tests on a new iPad simulator, fails on a test failure or a build warning
+scripts/test.sh --clean  # the same from scratch
+scripts/lint.sh          # SwiftLint in the version that Package.resolved pins
+```
+
+`scripts/test.sh` keeps its build products between runs, so a run after a small change takes a fraction of the first one.
+
+## Continuous integration
+
+GitHub Actions run on the self-hosted Mac agent and need no Ruby or fastlane:
+
+- Every push and pull request runs the tests, SwiftLint, the warnings check, an archive with the App Store export and Apple's validation of the IPA (`build-and-test-ios-app.yml`).
+- Every push to `develop` then uploads the IPA to TestFlight (`release-ios-app.yml`, `scripts/upload-testflight.sh`).
+- The build number is the date and time of the build. Signing is automatic with the App Store Connect API key in the secrets `IOS_APP_STORE_CONNECT_API_KEY_KEY_ID`, `IOS_APP_STORE_CONNECT_API_KEY_ISSUER_ID` and `IOS_APP_STORE_CONNECT_API_KEY_PASSWORD` (the base64 encoded `.p8` file on one line).
+- Pull requests from forks are not built on the agent. Someone with write access pushes them to a branch of this repository first.

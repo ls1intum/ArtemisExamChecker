@@ -5,21 +5,11 @@
 //  Created by Sven Andabaka on 16.01.23.
 //
 
+import Common
 import SwiftUI
 import DesignLibrary
 
 extension ExamView {
-// TODO: Reconsider nextSelectedStudent
-//        .alert("Unsaved Changes", isPresented: $unsavedUserAlert) {
-//            Button(role: .destructive) {
-//                selectedStudent = nextSelectedStudent
-//                viewModel.hasUnsavedChanges = false
-//            } label: {
-//                Text("Delete Changes")
-//            }
-//        } message: {
-//            Text("You have unsaved changes. Changes are lost if you switch the student. Are you sure you want to continue?")
-//        }
 
     var sidebar: some View {
         VStack {
@@ -33,17 +23,6 @@ extension ExamView {
                     // List renders every row content on selection, if we do not pass it an ID.
                     List(viewModel.selectedStudents, id: \.self, selection: $viewModel.selectedStudent) { student in
                         StudentListRow(viewModel: viewModel, student: student, showMatriculationNumber: false, showDoneStatus: true)
-                        // TODO: Button interferes with selection.
-                        // Button {
-                        //     if viewModel.hasUnsavedChanges {
-                        //         unsavedUserAlert = true
-                        //         nextSelectedStudent = student
-                        //     } else {
-                        //         selectedStudent = student
-                        //     }
-                        // } label: {
-                        // }
-                        // .listRowBackground(self.selectedStudent == student ? Color.gray.opacity(0.4) : Color.clear)
                     }
                 }
             }

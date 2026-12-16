@@ -8,6 +8,7 @@ analyzer_rules:
   - unused_import
 
 disabled_rules:
+  - blanket_disable_command
   - multiple_closures_with_trailing_closure
 opt_in_rules:
   - array_init
@@ -79,7 +80,15 @@ opt_in_rules:
 attributes:
   always_on_line_above:
     - "@OptionGroup"
+  always_on_same_line:
+    - "@Environment"
+    - "@FeatureAvailability"
 identifier_name:
+  max_length:
+    warning: 55
+    error: 60
+  min_length:
+    warning: 1
   excluded:
     - id
 large_tuple: 3
@@ -121,3 +130,6 @@ custom_rules:
 unused_import:
   always_keep_imports:
     - SwiftSyntaxBuilder # we can't detect uses of string interpolation of swift syntax nodes
+
+cyclomatic_complexity:
+  warning: 13

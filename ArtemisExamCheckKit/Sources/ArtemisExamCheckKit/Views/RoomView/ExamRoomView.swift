@@ -5,6 +5,8 @@
 //  Created by Anian Schleyer on 29.09.25.
 //
 
+import Common
+import DesignLibrary
 import Foundation
 import SwiftUI
 
@@ -223,10 +225,8 @@ private struct RoomLayout: View {
     }
 
     func position(for seat: ExamSeatDTO) -> CGPoint {
-        // swiftlint:disable identifier_name
         let x = (seat.xCoordinate - xOffset) * scale
         let y = (seat.yCoordinate * -1.5 - yOffset) * scale
         return CGPoint(x: x, y: y)
-        // swiftlint:enable identifier_name
     }
 }

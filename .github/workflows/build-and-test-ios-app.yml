@@ -1,0 +1,106 @@
+name: build-and-test-ios-app
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - develop
+  workflow_call:
+    outputs:
+      build_success:
+        value: ${{ jobs.build.outputs.build_success }}
+  workflow_dispatch:
+    
+jobs:
+  tests:
+    permissions:
+      contents: read
+    # The Mac agent builds a lot faster than a hosted runner, and it keeps the build products between runs, so most runs
+    # only compile what changed. It runs only code of this repository: a pull request from a fork would build its own
+    # code there and could change the build products that later runs use, so it is tested only after someone with
+    # write access pushes it to a branch here.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select compatible Xcode and print versions
+        run: |
+          test -d "$DEVELOPER_DIR"
+          scripts/select-ci-xcode.sh iphonesimulator
+          # The checkout removes the build folder, so the build products live in the cache folder of the user.
+          echo "ARTEMIS_DERIVED_DATA=$HOME/Library/Caches/artemis-exam-checker-ci/test-derived-data" >> "$GITHUB_ENV"
+
+      - name: Test CI verification helpers
+        run: |
+          for test in scripts/tests/*_test.sh; do bash "$test"; done
+
+      - name: Run the tests
+        run: scripts/test.sh
+
+      - name: Require warning-free static code quality
+        run: BUILD_DIR="$ARTEMIS_DERIVED_DATA/Build/Products" scripts/lint.sh
+
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-test-results
+          path: build/test-results/
+          retention-days: 14
+
+  build:
+    if: ${{ always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    outputs:
+      build_success: ${{ steps.status.outputs.success }}
+    permissions:
+      contents: read
+    runs-on: [self-hosted, macOS]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select compatible Xcode and print versions
+        run: scripts/select-ci-xcode.sh iphoneos
+
+      - name: Resolve build dependencies
+        run: xcodebuild -resolvePackageDependencies -project ArtemisExamCheck.xcodeproj -scheme ArtemisExamCheck -clonedSourcePackagesDirPath .SwiftPackages -skipMacroValidation -skipPackagePluginValidation
+
+      - name: Check static code quality of the app
+        run: scripts/lint.sh
+
+      - name: Generate build number
+        run: |
+          # Build number is current date/time in format YYYYMMDDHHMM
+          BUILD_NUMBER=$(date +'%Y%m%d%H%M')
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          echo "Build is $(date +'%Y%m%d%H%M')"
+        
+      - name: Build iOS App
+        run: scripts/archive.sh
+        env:
+          API_KEY_ID: ${{ secrets.IOS_APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          API_KEY_ISSUER_ID: ${{ secrets.IOS_APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          API_KEY_PASSWORD: ${{ secrets.IOS_APP_STORE_CONNECT_API_KEY_PASSWORD }}
+
+      # Apple checks the IPA the same way as for the upload, so a problem shows up on the pull request and not on develop.
+      - name: Validate the IPA with App Store Connect
+        run: scripts/upload-testflight.sh --validate build/App.ipa
+        env:
+          API_KEY_ID: ${{ secrets.IOS_APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          API_KEY_ISSUER_ID: ${{ secrets.IOS_APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          API_KEY_PASSWORD: ${{ secrets.IOS_APP_STORE_CONNECT_API_KEY_PASSWORD }}
+
+      - id: status
+        if: success()
+        run: echo "success=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-app
+          path: build/App.ipa
