@@ -5,11 +5,11 @@
 //  Created by Anian Schleyer on 10.11.25.
 //
 
+import Common
 import SwiftUI
 
 struct EditSeatView: View {
-    @Environment(\.dismiss)
-    private var dismiss
+    @Environment(\.dismiss) private var dismiss
     @Bindable var viewModel: StudentDetailViewModel
     let examViewModel: ExamViewModel
 

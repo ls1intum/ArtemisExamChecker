@@ -56,20 +56,6 @@ struct StudentDetailView: View {
                 }
             }
 
-// TODO: Remove?
-//            Button("Save") {
-//                saveStudent()
-//            }
-//            .disabled(!hasUnsavedChanges)
-//            .buttonStyle(ArtemisButton())
-//            .frame(maxWidth: .infinity, alignment: .center)
-//            .confirmationDialog("", isPresented: $showDidNotCompleteDialog) {
-//                Button("Yes, I want to continue.", role: .destructive) {
-//                    saveStudent(force: true)
-//                }
-//            } message: {
-//                Text("You did not fill out all requiered fields. Do you still want to proceed?")
-//            }
             .alert(isPresented: $viewModel.showErrorAlert, error: viewModel.error, actions: {})
         }
         .listSectionSpacing(.compact)
@@ -218,7 +204,7 @@ struct StudentDetailView: View {
             VStack {
                 Image(systemName: "person.fill")
                     .resizable()
-                    .aspectRatio(contentMode: .fit)
+                    .scaledToFit()
                     .cornerRadius(16)
                     .frame(width: 100, height: 100)
                 Text("The image could not be loaded :(")
@@ -227,7 +213,7 @@ struct StudentDetailView: View {
             }
             .frame(width: 200, height: 200)
         }
-        .aspectRatio(contentMode: .fit)
+        .scaledToFit()
         .frame(width: 200, height: 200)
         .cornerRadius(16)
     }
@@ -246,7 +232,7 @@ struct StudentDetailView: View {
                         VStack {
                             Image(systemName: "signature")
                                 .resizable()
-                                .aspectRatio(contentMode: .fit)
+                                .scaledToFit()
                                 .foregroundColor(.red)
                             Text("The signature could not be loaded :(")
                                 .font(.caption)

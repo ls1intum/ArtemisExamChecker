@@ -11,8 +11,7 @@ import Login
 public struct ContentView: View {
 
     @State private var viewModel = ContentViewModel()
-    @Environment(\.scenePhase)
-    private var scenePhase
+    @Environment(\.scenePhase) private var scenePhase
 
     public init() {}
 
