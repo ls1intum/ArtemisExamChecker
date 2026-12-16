@@ -1,0 +1,36 @@
+name: release-ios-app
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-and-test-ios-app.yml
+    secrets: inherit
+
+  release:
+    permissions:
+      contents: read
+    needs: build
+    if: ${{ always() && needs.build.outputs.build_success == 'true' }}
+    runs-on: [self-hosted, macOS]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download IPA Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: ios-app
+          path: .
+
+      - name: Upload iOS App to TestFlight
+        run: scripts/upload-testflight.sh App.ipa
+        env:
+          API_KEY_ID: ${{ secrets.IOS_APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          API_KEY_ISSUER_ID: ${{ secrets.IOS_APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          API_KEY_PASSWORD: ${{ secrets.IOS_APP_STORE_CONNECT_API_KEY_PASSWORD }}

@@ -5,6 +5,8 @@
 //  Created by Anian Schleyer on 22.10.25.
 //
 
+import Common
+import DesignLibrary
 import SwiftUI
 
 struct ExamDetailsView: View {
