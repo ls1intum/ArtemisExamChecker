@@ -5,6 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "ArtemisExamCheckKit",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v26)
     ],
@@ -29,6 +30,10 @@ let package = Package(
                 .product(name: "DesignLibrary", package: "artemis-ios-core-modules"),
                 .product(name: "Login", package: "artemis-ios-core-modules"),
                 .product(name: "UserStore", package: "artemis-ios-core-modules")
+            ],
+            resources: [
+                // The String Catalog with all texts of the app. Xcode generates the symbols for its keys.
+                .process("Resources")
             ]),
         .testTarget(
             name: "ArtemisExamCheckKitTests",

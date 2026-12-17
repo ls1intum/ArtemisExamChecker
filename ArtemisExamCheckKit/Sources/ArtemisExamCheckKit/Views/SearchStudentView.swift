@@ -30,10 +30,10 @@ struct SearchStudentView: View {
                 }
             }
             .searchable(text: $viewModel.searchText, placement: .navigationBarDrawer(displayMode: .always))
-            .navigationTitle("Move student to seat \(search.seat.name)")
+            .navigationTitle(.moveStudentToSeat(search.seat.name))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(.cancel) {
                         viewModel.selectedSearch = nil
                         viewModel.searchText = ""
                     }

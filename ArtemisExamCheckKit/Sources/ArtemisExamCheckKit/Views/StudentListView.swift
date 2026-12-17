@@ -16,7 +16,7 @@ extension ExamView {
             Group {
                 if viewModel.selectedStudents.isEmpty {
                     List {
-                        Text("There are no students. Maybe try removing some filters.")
+                        Text(.noStudentsFilters)
                     }
                 } else {
                     // ID allows users to select a single row.

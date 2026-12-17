@@ -35,6 +35,18 @@ scripts/lint.sh          # SwiftLint in the version that Package.resolved pins
 
 `scripts/test.sh` keeps its build products between runs, so a run after a small change takes a fraction of the first one.
 
+### Localization
+
+All texts that users see live in the String Catalog `ArtemisExamCheckKit/Sources/ArtemisExamCheckKit/Resources/Localizable.xcstrings`. The app is English only for now.
+Every text has a camelCase key (for example `alreadyCheckedIn`), and the code never uses a text literal. Xcode generates a symbol per key, which the code uses directly, the same way as the `artemis-ios-core-modules` do:
+
+```swift
+Text(.alreadyCheckedIn)                                    // in a view
+String(localized: .examTitleWithCourse(examTitle, course)) // where a String is needed, with the values of %@ and %lld
+```
+
+To add a text, add a key to the catalog (`extractionState` `manual`, state `translated`) and use its symbol. Texts with a placeholder use `%@` for strings and `%lld` for integers and get a function with these arguments. `StringCatalogTests` checks that the catalog is found in the package bundle at runtime.
+
 ## Continuous integration
 
 GitHub Actions run on the self-hosted Mac agent and need no Ruby or fastlane:

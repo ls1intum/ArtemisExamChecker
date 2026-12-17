@@ -23,7 +23,7 @@ struct EditSeatView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Room", selection: $viewModel.actualRoom) {
+                    Picker(.room, selection: $viewModel.actualRoom) {
                         ForEach(allRoomNumbers, id: \.self) { room in
                             Button {} label: {
                                 let displayName = examViewModel.getRoomDisplayName(for: room)
@@ -34,11 +34,11 @@ struct EditSeatView: View {
                             }
                             .tag(room)
                         }
-                        Text("Other").tag(hasSelectedCustomRoom ? viewModel.actualRoom : "")
+                        Text(.other).tag(hasSelectedCustomRoom ? viewModel.actualRoom : "")
                     }
 
                     if hasSelectedCustomRoom {
-                        TextField("Room", text: $viewModel.actualRoom)
+                        TextField(.room, text: $viewModel.actualRoom)
                             .onChange(of: viewModel.actualRoom) { oldValue, newValue in
                                 if oldValue != newValue && newValue.count > 100 {
                                     viewModel.actualRoom = String(newValue.prefix(100))
@@ -49,14 +49,14 @@ struct EditSeatView: View {
 
                 Section {
                     if let seats = seatsInRoom {
-                        Picker("Seat", selection: $viewModel.actualSeat) {
-                            Text("Other").tag(hasSelectedCustomSeat ? viewModel.actualSeat : "")
+                        Picker(.seat, selection: $viewModel.actualSeat) {
+                            Text(.other).tag(hasSelectedCustomSeat ? viewModel.actualSeat : "")
                             ForEach(seats, id: \.self) { seat in
                                 Text(seat.name).tag(seat.name)
                             }
                         }
                         if hasSelectedCustomSeat {
-                            TextField("Seat", text: $viewModel.actualSeat)
+                            TextField(.seat, text: $viewModel.actualSeat)
                                 .onChange(of: viewModel.actualSeat) { oldValue, newValue in
                                     if oldValue != newValue && newValue.count > 100 {
                                         viewModel.actualSeat = String(newValue.prefix(100))
@@ -65,21 +65,21 @@ struct EditSeatView: View {
                         }
                     } else {
                         HStack {
-                            Text("Seat")
-                            TextField("Seat", text: $viewModel.actualSeat)
+                            Text(.seat)
+                            TextField(.seat, text: $viewModel.actualSeat)
                         }
                     }
                 }
 
                 saveButton
             }
-            .navigationTitle("Move student to different seat")
+            .navigationTitle(.moveStudentToDifferentSeat)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     saveButton
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(.cancel) {
                         dismiss()
                     }
                 }
@@ -106,7 +106,7 @@ struct EditSeatView: View {
     }
 
     var saveButton: some View {
-        Button("Save") {
+        Button(.save) {
             let location = ExamUserLocationDTO(roomNumber: viewModel.actualRoom,
                                                seatName: viewModel.actualSeat)
             examViewModel.moveStudent(viewModel.student, to: location)
