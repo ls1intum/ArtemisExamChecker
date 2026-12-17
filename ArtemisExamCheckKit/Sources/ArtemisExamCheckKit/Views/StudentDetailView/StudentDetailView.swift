@@ -45,12 +45,12 @@ struct StudentDetailView: View {
             }
 
             Section {
-                Text("Matriculation No.").badge(student.registrationNumber ?? "-")
-                Text("Artemis username").badge(student.login ?? "-")
-                Text("Room").badge(examViewModel.getRoomDisplayName(for: student.location.roomNumber))
-                Text("Seat").badge(student.location.seatName)
+                Text(.matriculationNumberLabel).badge(student.registrationNumber ?? "-")
+                Text(.artemisUsernameLabel).badge(student.login ?? "-")
+                Text(.room).badge(examViewModel.getRoomDisplayName(for: student.location.roomNumber))
+                Text(.seat).badge(student.location.seatName)
                 if examViewModel.useListStyle {
-                    Button("Edit Room/Seat", systemImage: "pencil") {
+                    Button(.editRoomSeat, systemImage: "pencil") {
                         viewModel.showSeatingEdit.toggle()
                     }
                 }
@@ -61,7 +61,7 @@ struct StudentDetailView: View {
         .listSectionSpacing(.compact)
         .safeAreaInset(edge: .bottom) {
             VStack {
-                Button("Verify Artemis Session", systemImage: "list.bullet.rectangle") {
+                Button(.verifyArtemisSession, systemImage: "list.bullet.rectangle") {
                     Task {
                         _ = await ExamServiceFactory.shared.attendanceCheck(for: viewModel.courseId, and: viewModel.examId, with: student.login ?? "")
                     }
@@ -74,12 +74,12 @@ struct StudentDetailView: View {
 
                 if viewModel.hasVerifiedSession {
                     DisclosureGroup(isExpanded: $viewModel.isDisclosureOpen) {
-                        Toggle("Image correct:", isOn: $viewModel.didCheckImage)
-                        Toggle("Name correct:", isOn: $viewModel.didCheckName)
-                        Toggle("Matriculation Number correct:", isOn: $viewModel.didCheckRegistrationNumber)
-                        Toggle("Artemis Username correct:", isOn: $viewModel.didCheckLogin)
+                        Toggle(.imageCorrect, isOn: $viewModel.didCheckImage)
+                        Toggle(.nameCorrect, isOn: $viewModel.didCheckName)
+                        Toggle(.matriculationNumberCorrect, isOn: $viewModel.didCheckRegistrationNumber)
+                        Toggle(.artemisUsernameCorrect, isOn: $viewModel.didCheckLogin)
                     } label: {
-                        Button("Incorrect Details", systemImage: "wrench") {
+                        Button(.incorrectDetails, systemImage: "wrench") {
                             withAnimation {
                                 viewModel.isDisclosureOpen = true
                             }
@@ -88,7 +88,7 @@ struct StudentDetailView: View {
                     }
                     .disclosureGroupStyle(ButtonDisclosureGroupStyle())
 
-                    Button("Proceed to Signature", systemImage: !viewModel.isDisclosureOpen ? "checkmark" : "pencil.and.scribble") {
+                    Button(.proceedToSignature, systemImage: !viewModel.isDisclosureOpen ? "checkmark" : "pencil.and.scribble") {
                         if !viewModel.isDisclosureOpen {
                             viewModel.didCheckName = true
                             viewModel.didCheckImage = true
@@ -133,20 +133,20 @@ struct StudentDetailView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Save") {
+                Button(.save) {
                     viewModel.saveStudent(isNavigationBarButton: true, canvas: canvasView)
                 }
                 .disabled(!examViewModel.hasUnsavedChanges)
                 .confirmationDialog("", isPresented: $viewModel.showDidNotCompleteDialogNavigationBar) {
-                    Button("Yes, I want to continue.", role: .destructive) {
+                    Button(.yesContinue, role: .destructive) {
                         viewModel.saveStudent(force: true, canvas: canvasView)
                     }
                 } message: {
-                    Text("You did not fill out all required fields. Do you still want to proceed?")
+                    Text(.requiredFieldsMissing)
                 }
             }
             ToolbarItem(placement: .topBarLeading) {
-                Button("Close") {
+                Button(.close) {
                     examViewModel.selectedStudent = nil
                 }
                 .disabled(examViewModel.hasUnsavedChanges)
@@ -156,24 +156,24 @@ struct StudentDetailView: View {
             NavigationStack {
                 signingImageOrCanvas
                     .padding()
-                    .navigationTitle("Signature: \(student.displayName)")
+                    .navigationTitle(.signatureTitle(student.displayName))
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Save") {
+                            Button(.save) {
                                 viewModel.saveStudent(force: true, canvas: canvasView)
                                 examViewModel.showSignatureField = false
                             }
                             .loadingIndicator(isLoading: $viewModel.isSaving)
                         }
                         ToolbarItem(placement: .topBarLeading) {
-                            Menu("Cancel") {
-                                Text("Are you sure?")
+                            Menu(.cancel) {
+                                Text(.areYouSure)
                                 Button(role: .destructive) {
                                     examViewModel.showSignatureField = false
                                 } label: {
-                                    Text("Yes, cancel")
-                                    Text("This will not save a signature!")
+                                    Text(.yesCancel)
+                                    Text(.signatureWillNotBeSaved)
                                 }
                             }
                         }
@@ -187,15 +187,15 @@ struct StudentDetailView: View {
         .sheet(isPresented: $viewModel.showSeatingEdit) {
             EditSeatView(viewModel: viewModel, examViewModel: examViewModel)
         }
-        .alert("You have not saved your changes.", isPresented: $examViewModel.showUnsavedChangesAlert) {
-            Button("Save") {
+        .alert(.unsavedChanges, isPresented: $examViewModel.showUnsavedChangesAlert) {
+            Button(.save) {
                 viewModel.saveStudent(force: true, canvas: canvasView)
             }
-            Button("Discard") {
+            Button(.discard) {
                 examViewModel.selectedStudent = nil
                 examViewModel.hasUnsavedChanges = false
             }
-            Button("Cancel") {}
+            Button(.cancel) {}
         }
     }
 
@@ -207,7 +207,7 @@ struct StudentDetailView: View {
                     .scaledToFit()
                     .cornerRadius(16)
                     .frame(width: 100, height: 100)
-                Text("The image could not be loaded :(")
+                Text(.imageLoadFailed)
                     .font(.caption)
                     .foregroundColor(.red)
             }
@@ -234,7 +234,7 @@ struct StudentDetailView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .foregroundColor(.red)
-                            Text("The signature could not be loaded :(")
+                            Text(.signatureLoadFailed)
                                 .font(.caption)
                                 .foregroundColor(.red)
                         }.frame(height: 200)

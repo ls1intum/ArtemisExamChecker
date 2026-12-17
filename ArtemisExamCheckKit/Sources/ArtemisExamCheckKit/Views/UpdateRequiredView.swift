@@ -19,14 +19,14 @@ struct UpdateRequiredView: View {
                 .frame(width: 100, height: 100)
                 .foregroundStyle(.blue)
 
-            Text("Update Available")
+            Text(.updateAvailable)
                 .font(.title.bold())
 
-            Text("A new version of the Exam Checker is available. Please install it, otherwise exams may not be displayed correctly.")
+            Text(.updateAvailableMessage)
                 .multilineTextAlignment(.center)
 
             if case let .requiresUpdate(current, min) = updateRequirement {
-                Text("Your version \(current) is no longer supported by this server. The oldest supported version is \(min).")
+                Text(.versionNoLongerSupported(current, min))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -34,7 +34,7 @@ struct UpdateRequiredView: View {
             Spacer()
 
             if updateRequirement == .recommendsUpdate {
-                Button("Not Now", action: dismiss)
+                Button(.notNow, action: dismiss)
             }
         }
         .padding(40)

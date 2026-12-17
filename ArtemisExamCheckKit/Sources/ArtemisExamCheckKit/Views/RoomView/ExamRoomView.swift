@@ -106,7 +106,7 @@ private struct ExamRoomContentView: View {
                 Spacer()
 
                 if useMinimalUI {
-                    Text("Please zoom in to see students and seat names.")
+                    Text(.zoomInHint)
                         .font(.footnote)
                         .padding(.trailing)
                 }
@@ -150,7 +150,7 @@ private struct ExamRoomContentView: View {
             Button {
                 totalZoom = max(1, totalZoom * 0.8)
             } label: {
-                Text("-")
+                Text(verbatim: "-")
                     .padding(.vertical, .m)
                     .padding(.horizontal, .l)
             }
@@ -160,7 +160,7 @@ private struct ExamRoomContentView: View {
             Button {
                 totalZoom *= 1.2
             } label: {
-                Text("+")
+                Text(verbatim: "+")
                     .padding(.vertical, .m)
                     .padding(.horizontal, .l)
             }

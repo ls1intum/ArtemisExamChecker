@@ -61,7 +61,7 @@ struct ExamView: View {
     private var title: String {
         let examTitle = viewModel.exam.value?.examTitle ?? ""
         let courseTitle = viewModel.exam.value?.courseTitle ?? ""
-        return "\(examTitle) – \(courseTitle)"
+        return String(localized: .examTitleWithCourse(examTitle, courseTitle))
     }
 }
 
@@ -74,10 +74,10 @@ extension ExamView {
                 Spacer()
 
                 if viewModel.selectedRoom != nil {
-                    Picker("View style", selection: $viewModel.perfersRoomView) {
-                        Text("List View")
+                    Picker(.viewStyle, selection: $viewModel.perfersRoomView) {
+                        Text(.listView)
                             .tag(false)
-                        Text("Room View")
+                        Text(.roomView)
                             .tag(true)
                     }
                     .pickerStyle(.segmented)
@@ -87,7 +87,7 @@ extension ExamView {
 
             if viewModel.useListStyle {
                 HStack {
-                    Button("Search", systemImage: "magnifyingglass.circle.fill") {
+                    Button(.search, systemImage: "magnifyingglass.circle.fill") {
                         withAnimation {
                             viewModel.showSearch.toggle()
                         }
@@ -95,16 +95,16 @@ extension ExamView {
                     .labelStyle(.iconOnly)
                     .font(.title)
                     Spacer()
-                    Text("Progress: \(viewModel.signedStudentsInSelectedRoom) / \(viewModel.totalStudentsInSelectedRoom)")
+                    Text(.progressCount(viewModel.signedStudentsInSelectedRoom, viewModel.totalStudentsInSelectedRoom))
                     Spacer()
-                    Picker("Sorting", selection: $viewModel.sortingDirection) {
-                        Text("Bottom to Top")
+                    Picker(.sorting, selection: $viewModel.sortingDirection) {
+                        Text(.bottomToTop)
                             .tag(Sorting.bottomToTop)
-                        Text("Top to Bottom")
+                        Text(.topToBottom)
                             .tag(Sorting.topToBottom)
                     }
                     Spacer()
-                    Toggle("Hide Checked-In Students: ", isOn: $viewModel.hideDoneStudents)
+                    Toggle(.hideCheckedInStudents, isOn: $viewModel.hideDoneStudents)
                         .frame(maxWidth: 210)
                 }
                 if viewModel.showSearch {
@@ -118,12 +118,12 @@ extension ExamView {
 
     private var searchField: some View {
         HStack {
-            TextField("Search", text: $viewModel.searchText)
+            TextField(.search, text: $viewModel.searchText)
                 .textFieldStyle(.roundedBorder)
                 .onDisappear {
                     viewModel.searchText = ""
                 }
-            Button("Close", systemImage: "xmark.circle.fill") {
+            Button(.close, systemImage: "xmark.circle.fill") {
                 withAnimation {
                     viewModel.searchText = ""
                     viewModel.showSearch = false
@@ -137,8 +137,8 @@ extension ExamView {
 
     private var lectureHallPicker: some View {
         Menu {
-            Picker("Room", selection: $viewModel.selectedLectureHall) {
-                Text("All Rooms").tag("")
+            Picker(.room, selection: $viewModel.selectedLectureHall) {
+                Text(.allRoomsOption).tag("")
                 if viewModel.examRooms.isEmpty {
                     ForEach(viewModel.lectureHalls, id: \.self) { lectureHall in
                         Text(lectureHall)
@@ -165,7 +165,7 @@ extension ExamView {
         } label: {
             let name = viewModel.selectedRoom?.name ?? viewModel.selectedLectureHall
             HStack {
-                Text(name.isEmpty ? "All rooms" : name)
+                Text(name.isEmpty ? String(localized: .allRoomsTitle) : name)
                     .font(.title)
                 Image(systemName: "chevron.up.chevron.down")
                     .fontWeight(.medium)

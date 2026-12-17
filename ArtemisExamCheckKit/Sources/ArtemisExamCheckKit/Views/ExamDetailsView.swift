@@ -14,24 +14,24 @@ struct ExamDetailsView: View {
 
     var body: some View {
         List {
-            Section("Progress in selected room(s)") {
+            Section(.progressInSelectedRooms) {
                 rowCounter(number: viewModel.totalStudentsInSelectedRoom,
-                           label: "Students assigned")
+                           label: .studentsAssigned)
                 rowCounter(number: viewModel.signedStudentsInSelectedRoom,
-                           label: "Signatures collected")
+                           label: .signaturesCollected)
                 rowCounter(number: viewModel.checkedInStudentsInSelectedRoom,
-                           label: "Correct check-ins")
+                           label: .correctCheckIns)
                 rowCounter(number: viewModel.signedStudentsInSelectedRoom - viewModel.checkedInStudentsInSelectedRoom,
-                           label: "Check-ins with incorrect details")
+                           label: .checkInsWithIncorrectDetails)
             }
 
             if !images.isEmpty {
                 Section {
-                    ShareLink("Export Signatures", items: images)
+                    ShareLink(String(localized: .exportSignatures), items: images)
                 }
             }
 
-            Section("Tips") {
+            Section(.tips) {
                 HintsView(isListView: viewModel.useListStyle)
             }
         }
@@ -63,12 +63,12 @@ struct ExamDetailsView: View {
         } ?? []
     }
 
-    func rowCounter(number: Int, label: String) -> some View {
+    func rowCounter(number: Int, label: LocalizedStringResource) -> some View {
         HStack {
-            Text("\(number)")
+            Text(verbatim: "\(number)")
                 .bold()
                 .frame(minWidth: .xl)
-            Text("\(label)")
+            Text(label)
         }
     }
 }
@@ -78,34 +78,39 @@ private struct HintsView: View {
 
     var body: some View {
         if !isListView {
-            hintRow(title: "Legend") {
+            hintRow(title: .legend) {
                 Group {
                     let circle = Text(Image(systemName: "circle.fill"))
-                    Text("\(circle.foregroundStyle(.green)) Complete check-in")
-                    Text("\(circle.foregroundStyle(.orange)) Incomplete/incorrect check-in")
-                    Text("\(circle.foregroundStyle(.blue)) Occupied seat, no attendance checked")
-                    Text("\(circle.foregroundStyle(.gray)) Empty seat")
+                    legendRow(circle.foregroundStyle(.green), .legendCompleteCheckIn)
+                    legendRow(circle.foregroundStyle(.orange), .legendIncompleteCheckIn)
+                    legendRow(circle.foregroundStyle(.blue), .legendOccupiedSeat)
+                    legendRow(circle.foregroundStyle(.gray), .legendEmptySeat)
                 }
             }
         }
-        hintRow(title: "Correct check-ins") {
-            Text("Check-in are considered correct if all checks are positive (name, picture, etc.), and the student has signed.")
+        hintRow(title: .correctCheckIns) {
+            Text(.correctCheckInsHint)
         }
-        hintRow(title: "Check-ins with incorrect details") {
-            Text("Check-in are considered incorrect/incomplete if at least one check is negative (wrong name, picture, etc.), or the student has not signed.")
+        hintRow(title: .checkInsWithIncorrectDetails) {
+            Text(.incorrectCheckInsHint)
         }
         if isListView {
-            hintRow(title: "Moving students to different seats") {
-                Text("To move a student in the list view, open the student view (e.g. via search), then tap on \"Edit Room/Seat\".")
+            hintRow(title: .movingStudentsTitle) {
+                Text(.movingStudentsListHint)
             }
         } else {
-            hintRow(title: "Moving students to different seats") {
-                Text("To move a student in the room view, tap on the seat you want to move the student to, then use search to place them.")
+            hintRow(title: .movingStudentsTitle) {
+                Text(.movingStudentsRoomHint)
             }
         }
     }
 
-    func hintRow<T: View>(title: String, body: () -> T) -> some View {
+    func legendRow(_ circle: Text, _ description: LocalizedStringResource) -> some View {
+        // The symbol and the description stay in one Text, so a long description wraps below the symbol like before.
+        Text("\(circle) \(Text(description))")
+    }
+
+    func hintRow<T: View>(title: LocalizedStringResource, body: () -> T) -> some View {
         VStack(alignment: .leading) {
             Text(title)
                 .bold()

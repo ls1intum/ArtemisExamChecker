@@ -21,11 +21,11 @@ struct ExamListView: View {
             } content: { exams in
                 if exams.isEmpty {
                     ContentUnavailableView {
-                        Label("No Exams", systemImage: "graduationcap")
+                        Label(.noExams, systemImage: "graduationcap")
                     } description: {
-                        Text("There are no active exams (±7 days) available to you.")
+                        Text(.noActiveExams)
                     } actions: {
-                        Button("Refresh") {
+                        Button(.refresh) {
                             Task {
                                 await viewModel.getExams()
                             }
@@ -38,13 +38,13 @@ struct ExamListView: View {
             .navigationDestination(for: Exam.self) { exam in
                 ExamView(exam: exam)
             }
-            .navigationTitle("Exams")
+            .navigationTitle(.exams)
             .toolbarBackground(Color.blue, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .accountMenu(error: $viewModel.error)
             .safeAreaInset(edge: .bottom, alignment: .center) {
                 if #unavailable(iOS 26.0) {
-                    ArtemisHintBox(text: "You are using Artemis Exam Supervision on iOS 18. We recommend using iOS 26 or later for the most seamless experience.", hintType: .info)
+                    ArtemisHintBox(text: String(localized: .iOS18Hint), hintType: .info)
                         .containerRelativeFrame(.horizontal) { width, _ in
                             width * 0.5
                         }
@@ -56,12 +56,12 @@ struct ExamListView: View {
 }
 
 private extension ExamListView {
-    func label(for examMode: ExamMode?) -> String {
+    func label(for examMode: ExamMode?) -> LocalizedStringResource {
         switch examMode {
         case .practice, .practiceSupervisedSession:
-            "Practice Exam"
+            .practiceExam
         case .real, .unknown, nil:
-            "Exam"
+            .exam
         }
     }
 
@@ -79,7 +79,7 @@ private extension ExamListView {
             NavigationLink(value: exam) {
                 VStack(alignment: .leading) {
                     HStack(spacing: 16) {
-                        Text("\(exam.course.title): ")
+                        Text(.courseTitlePrefix(exam.course.title))
                             .font(.subheadline)
                             .bold()
                         Text(exam.title)
@@ -95,7 +95,7 @@ private extension ExamListView {
                             .cornerRadius(4)
                         HStack(spacing: 0) {
                             Text(exam.startDate, formatter: DateFormatter.shortDateAndTime)
-                            Text(" - ")
+                            Text(.dateRangeSeparator)
                             Text(exam.endDate, formatter: DateFormatter.shortDateAndTime)
                         }
                     }
