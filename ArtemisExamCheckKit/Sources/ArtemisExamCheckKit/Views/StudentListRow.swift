@@ -32,10 +32,10 @@ struct StudentListRow: View {
                 if showMatriculationNumber {
                     Text(student.registrationNumber ?? "-")
                     if student.isStudentDone {
-                        Text("Already checked in")
+                        Text(.alreadyCheckedIn)
                     }
                 }
-                Text("Room: \(viewModel.getRoomDisplayName(for: student.location.roomNumber)) – Seat: \(student.location.seatName)")
+                Text(.roomAndSeat(viewModel.getRoomDisplayName(for: student.location.roomNumber), student.location.seatName))
             }
             Spacer()
             if showDoneStatus && student.isStudentTouched {
