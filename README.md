@@ -35,6 +35,23 @@ scripts/lint.sh          # SwiftLint in the version that Package.resolved pins
 
 `scripts/test.sh` keeps its build products between runs, so a run after a small change takes a fraction of the first one.
 
+### End-to-end tests
+
+The UI tests in `ArtemisExamCheckE2ETests` (scheme `ArtemisExamCheckE2E`) run the app against a real Artemis server. They log in with a custom instance, load the exam list, open the test exam, and check in one student with correct details and one with an incorrect name, each with a signature. Afterwards they read the check-ins back from the server.
+
+```sh
+scripts/e2e-test.sh      # needs Docker; E2E_KEEP_SERVER=1 keeps the server running afterwards
+```
+
+The script starts the latest develop image of Artemis with an empty PostgreSQL database (`e2e/e2e-tests.yml`, with the admin `artemis_admin`). `e2e/setup-test-data.py` then creates the test data:
+
+- an instructor, who logs in to the app
+- three students
+- a course and a real exam with the students registered
+- the room in `e2e/exam-rooms`, to which Artemis distributes the students
+
+The tests then run on a new simulator, and the script removes the server with its data at the end. Each run starts from scratch, because a check-in changes the server.
+
 ### Localization
 
 All texts that users see live in the String Catalog `ArtemisExamCheckKit/Sources/ArtemisExamCheckKit/Resources/Localizable.xcstrings`. The app is English only for now.
@@ -52,6 +69,7 @@ To add a text, add a key to the catalog (`extractionState` `manual`, state `tran
 GitHub Actions run on the self-hosted Mac agent and need no Ruby or fastlane:
 
 - Every push and pull request runs the tests, SwiftLint, the warnings check, an archive with the App Store export and Apple's validation of the IPA (`build-and-test-ios-app.yml`).
+- Every day at 03:00 UTC, and on demand, the end-to-end tests run against the latest develop version of Artemis (`e2e-tests.yml`). The agent needs Docker for this.
 - Every push to `develop` then uploads the IPA to TestFlight (`release-ios-app.yml`, `scripts/upload-testflight.sh`).
 - The build number is the date and time of the build. Signing is automatic with the App Store Connect API key in the secrets `IOS_APP_STORE_CONNECT_API_KEY_KEY_ID`, `IOS_APP_STORE_CONNECT_API_KEY_ISSUER_ID` and `IOS_APP_STORE_CONNECT_API_KEY_PASSWORD` (the base64 encoded `.p8` file on one line).
 - Pull requests from forks are not built on the agent. Someone with write access pushes them to a branch of this repository first.

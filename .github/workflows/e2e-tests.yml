@@ -1,0 +1,48 @@
+name: e2e-tests
+
+# Runs the app against the latest develop version of Artemis once a day, so that a change of the server that breaks
+# the app shows up before it is deployed.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # The server uses fixed container, volume and port names, so only one run at a time.
+  group: e2e-tests
+  cancel-in-progress: false
+
+jobs:
+  e2e-tests:
+    # The Mac agent needs Docker (for example Docker Desktop or OrbStack) to run Artemis.
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select compatible Xcode and print versions
+        run: |
+          test -d "$DEVELOPER_DIR"
+          scripts/select-ci-xcode.sh iphonesimulator
+          echo "ARTEMIS_DERIVED_DATA=$HOME/Library/Caches/artemis-exam-checker-ci/e2e-derived-data" >> "$GITHUB_ENV"
+
+      - name: Print the Docker version
+        run: |
+          docker version
+          docker compose version
+
+      - name: Run the end-to-end tests against Artemis develop
+        run: scripts/e2e-test.sh
+
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-test-results
+          path: build/test-results/
+          retention-days: 14

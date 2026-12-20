@@ -16,6 +16,8 @@ extension CanvasView: UIViewRepresentable {
     func makeUIView(context: Context) -> PKCanvasView {
         canvasView.tool = PKInkingTool(.pen, color: .gray, width: 10)
         canvasView.drawingPolicy = .anyInput
+        // The end-to-end tests find the canvas by this identifier to sign.
+        canvasView.accessibilityIdentifier = "signatureCanvas"
         return canvasView
     }
 

@@ -1,0 +1,27 @@
+{
+  "number": "E2E.001",
+  "name": "E2E Lecture Hall",
+  "shortname": "E2E",
+  "building": "E2E Building",
+  "rows": [
+    {
+      "label": "A",
+      "seats": [
+        { "label": "1", "flag": "", "position": { "x": 0, "y": 0 } },
+        { "label": "2", "flag": "", "position": { "x": 1, "y": 0 } },
+        { "label": "3", "flag": "", "position": { "x": 2, "y": 0 } }
+      ]
+    },
+    {
+      "label": "B",
+      "seats": [
+        { "label": "1", "flag": "", "position": { "x": 0, "y": 1 } },
+        { "label": "2", "flag": "", "position": { "x": 1, "y": 1 } },
+        { "label": "3", "flag": "", "position": { "x": 2, "y": 1 } }
+      ]
+    }
+  ],
+  "layouts": {
+    "default": { "auto_layout": { "first_row": 1, "xspace": 0, "yspace": 0 } }
+  }
+}

@@ -68,6 +68,8 @@ struct ExamDetailsView: View {
             Text(verbatim: "\(number)")
                 .bold()
                 .frame(minWidth: .xl)
+                // The end-to-end tests read the counters by the key of their label.
+                .accessibilityIdentifier("counter-\(label.key)")
             Text(label)
         }
     }
