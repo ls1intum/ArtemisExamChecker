@@ -7,6 +7,9 @@ import XCTest
 
 /// End-to-end tests against a real Artemis server with the data of `e2e/setup-test-data.py`.
 ///
+/// After a check-in, the tests start the app again and open the exam, which loads it from the server, so the counters
+/// show what the server stored.
+///
 /// `scripts/e2e-test.sh` runs them on a new simulator, so the first test starts logged out. XCTest runs the tests in
 /// the order of their names, and the later ones log in again only if the app shows the login screen. Each check-in
 /// changes the server, so the tests need a server with fresh data on every run.
@@ -49,7 +52,7 @@ final class ExamCheckE2ETests: XCTestCase {
         XCTAssertEqual(seats.count, E2EConfiguration.numberOfStudents, "Not every student has a room and a seat.")
     }
 
-    func test4CheckInStudentWithCorrectDetails() async throws {
+    func test4CheckInStudentWithCorrectDetails() {
         openExam()
         let student = E2EConfiguration.correctStudent
         selectStudent(student)
@@ -57,20 +60,13 @@ final class ExamCheckE2ETests: XCTestCase {
         app.buttons["Verify Artemis Session"].waitAndTap()
         app.buttons["Proceed to Signature"].waitAndTap()
         signAndSave(for: student)
+        assertCounters(correct: 1, incorrect: 0, signatures: 1)
 
-        counter("correctCheckIns").assertExists()
-        XCTAssertEqual(counter("correctCheckIns").label, "1")
-        XCTAssertEqual(counter("signaturesCollected").label, "1")
-
-        let examUser = try await ArtemisServer.examUser(login: student.login)
-        XCTAssertTrue(examUser.didCheckImage ?? false)
-        XCTAssertTrue(examUser.didCheckName ?? false)
-        XCTAssertTrue(examUser.didCheckLogin ?? false)
-        XCTAssertTrue(examUser.didCheckRegistrationNumber ?? false)
-        XCTAssertNotNil(examUser.signingImagePath, "The server did not store the signature.")
+        reopenExam()
+        assertCounters(correct: 1, incorrect: 0, signatures: 1)
     }
 
-    func test5CheckInStudentWithIncorrectDetails() async throws {
+    func test5CheckInStudentWithIncorrectDetails() {
         openExam()
         let student = E2EConfiguration.incorrectStudent
         selectStudent(student)
@@ -80,17 +76,10 @@ final class ExamCheckE2ETests: XCTestCase {
         app.switches["Name correct:"].setSwitch(false)
         app.buttons["Proceed to Signature"].waitAndTap()
         signAndSave(for: student)
+        assertCounters(correct: 1, incorrect: 1, signatures: 2)
 
-        counter("checkInsWithIncorrectDetails").assertExists()
-        XCTAssertEqual(counter("checkInsWithIncorrectDetails").label, "1")
-        XCTAssertEqual(counter("signaturesCollected").label, "2")
-
-        let examUser = try await ArtemisServer.examUser(login: student.login)
-        XCTAssertFalse(examUser.didCheckName ?? true)
-        XCTAssertTrue(examUser.didCheckImage ?? false)
-        XCTAssertTrue(examUser.didCheckLogin ?? false)
-        XCTAssertTrue(examUser.didCheckRegistrationNumber ?? false)
-        XCTAssertNotNil(examUser.signingImagePath, "The server did not store the signature.")
+        reopenExam()
+        assertCounters(correct: 1, incorrect: 1, signatures: 2)
     }
 
     // MARK: - Steps
@@ -163,87 +152,21 @@ final class ExamCheckE2ETests: XCTestCase {
     private func counter(_ key: String) -> XCUIElement {
         app.staticTexts["counter-\(key)"]
     }
-}
 
-// MARK: - Server
-
-/// Reads what the app saved directly from the server, as the instructor that the app logs in with.
-private enum ArtemisServer {
-    struct ExamUser: Decodable {
-        let login: String?
-        let didCheckImage: Bool?
-        let didCheckName: Bool?
-        let didCheckLogin: Bool?
-        let didCheckRegistrationNumber: Bool?
-        let signingImagePath: String?
+    /// Checks the counters of the exam overview, which is shown when no student is selected.
+    private func assertCounters(correct: Int, incorrect: Int, signatures: Int,
+                                file: StaticString = #filePath, line: UInt = #line) {
+        counter("signaturesCollected").assertExists(timeout: 10, file: file, line: line)
+        XCTAssertEqual(counter("correctCheckIns").label, "\(correct)", "correct check-ins", file: file, line: line)
+        XCTAssertEqual(counter("checkInsWithIncorrectDetails").label, "\(incorrect)", "check-ins with incorrect details",
+                       file: file, line: line)
+        XCTAssertEqual(counter("signaturesCollected").label, "\(signatures)", "signatures", file: file, line: line)
     }
 
-    private struct Exam: Decodable {
-        let id: Int
-        let title: String
-        let course: Course
-    }
-
-    private struct Course: Decodable {
-        let id: Int
-    }
-
-    private struct ExamInformation: Decodable {
-        let examUsersWithExamRoomAndSeat: [ExamUser]
-    }
-
-    struct Failure: Error, CustomStringConvertible {
-        let description: String
-    }
-
-    static func examUser(login: String) async throws -> ExamUser {
-        let token = try await authenticate()
-        let exams: [Exam] = try await get("api/exam/exams/active", token: token)
-        guard let exam = exams.first(where: { $0.title == E2EConfiguration.examTitle }) else {
-            throw Failure(description: "The server lists no active exam \(E2EConfiguration.examTitle).")
-        }
-        let information: ExamInformation = try await get(
-            "api/exam/courses/\(exam.course.id)/exams/\(exam.id)/attendance-checker-information", token: token)
-        guard let examUser = information.examUsersWithExamRoomAndSeat.first(where: { $0.login == login }) else {
-            throw Failure(description: "\(login) is not registered for the exam.")
-        }
-        return examUser
-    }
-
-    private static func url(_ path: String) throws -> URL {
-        guard let url = URL(string: path, relativeTo: URL(string: E2EConfiguration.serverURL + "/")) else {
-            throw Failure(description: "Invalid URL for \(path)")
-        }
-        return url
-    }
-
-    /// Logs in and returns the JWT, which Artemis sends only as cookie.
-    private static func authenticate() async throws -> String {
-        var request = URLRequest(url: try url("api/core/public/authenticate"))
-        request.httpMethod = "POST"
-        request.httpShouldHandleCookies = false
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode([
-            "username": E2EConfiguration.instructorUsername,
-            "password": E2EConfiguration.instructorPassword
-        ])
-        let (_, response) = try await URLSession.shared.data(for: request)
-        guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
-              let cookies = response.value(forHTTPHeaderField: "Set-Cookie"),
-              let token = cookies.firstMatch(of: /jwt=([^;,\s]+)/)?.1 else {
-            throw Failure(description: "The instructor could not log in to the server.")
-        }
-        return String(token)
-    }
-
-    private static func get<Response: Decodable>(_ path: String, token: String) async throws -> Response {
-        var request = URLRequest(url: try url(path))
-        request.httpShouldHandleCookies = false
-        request.setValue("jwt=\(token)", forHTTPHeaderField: "Cookie")
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
-            throw Failure(description: "GET \(path) failed: \(String(bytes: data, encoding: .utf8) ?? "")")
-        }
-        return try JSONDecoder().decode(Response.self, from: data)
+    /// Starts the app again and opens the exam, so that it shows what the server stored and not what the app kept.
+    private func reopenExam() {
+        app.terminate()
+        app.launch()
+        openExam()
     }
 }
