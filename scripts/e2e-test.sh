@@ -1,15 +1,13 @@
 #!/bin/bash
 # Runs the end-to-end tests of the app against a new Artemis server on this machine, without Docker.
 #
-#   e2e-test.sh [--clean] [--products DIRECTORY] [XCODEBUILD_ARGUMENT...]
+#   e2e-test.sh [--clean] [XCODEBUILD_ARGUMENT...]
 #
-# It builds the scheme ArtemisExamCheckE2E with scripts/test.sh --build-only, before the server takes memory and time.
-# --products DIRECTORY skips the build and tests what scripts/test.sh --build-only DIRECTORY built, on this or another
-# machine with the same version of Xcode; --clean builds from scratch. Then it stops what an earlier run left behind,
-# starts PostgreSQL with an empty database and the latest develop image of Artemis (e2e/download-artemis.py), creates
-# the test data (e2e/setup-test-data.py) and runs the tests on a new simulator. Further arguments go to the test run.
-# At the end, the server and its data are removed; E2E_KEEP_SERVER=1 keeps it running, for example to look at it in
-# the browser. The logs of Artemis and PostgreSQL are in build/test-results/logs.
+# It stops what an earlier run left behind, starts PostgreSQL with an empty database and the jar of the latest develop
+# image of Artemis (e2e/download-artemis.py), creates the test data (e2e/setup-test-data.py) and runs the scheme
+# ArtemisExamCheckE2E with scripts/test.sh on a new simulator. The arguments go to scripts/test.sh. At the end, the
+# server and its data are removed; E2E_KEEP_SERVER=1 keeps it running, for example to look at it in the browser.
+# The logs of Artemis and PostgreSQL are in build/test-results/logs.
 #
 # It needs a JDK 25 (E2E_JAVA_HOME, else JAVA_HOME, else /usr/libexec/java_home -v 25) and the PostgreSQL server
 # programs (E2E_POSTGRES_BIN, else Homebrew's postgresql@18: brew install postgresql@18).
@@ -28,16 +26,6 @@ cache=${E2E_CACHE_DIR:-$repository_root/build/e2e-cache}
 # The server keeps its data here. Every run starts with an empty folder.
 work="$repository_root/build/e2e-server"
 results="$repository_root/build/test-results"
-
-clean=()
-products=""
-while [ $# -gt 0 ]; do
-    case "$1" in
-        --clean) clean=(--clean); shift ;;
-        --products) products=${2:?--products needs a directory}; shift 2 ;;
-        *) break ;;
-    esac
-done
 
 # MARK: - Tools
 
@@ -60,17 +48,6 @@ if [ ! -x "$postgres_bin/initdb" ] || [ ! -x "$postgres_bin/pg_ctl" ] || [ ! -x 
 fi
 echo "Java: $("$java_home/bin/java" -version 2>&1 | head -n 1)"
 echo "PostgreSQL: $("$postgres_bin/postgres" --version)"
-
-# MARK: - Build
-
-export ARTEMIS_TEST_SCHEME=ArtemisExamCheckE2E
-if [ -z "$products" ]; then
-    products="$repository_root/build/e2e-products"
-    "$repository_root/scripts/test.sh" ${clean[@]+"${clean[@]}"} --build-only "$products"
-elif [ ${#clean[@]} -gt 0 ]; then
-    echo "error: --clean has no effect with --products, because nothing is built." >&2
-    exit 1
-fi
 
 # MARK: - Server
 
@@ -152,7 +129,7 @@ echo "Starting Artemis at $server_url."
     export SERVER_PORT=$port
     export SERVER_URL=$server_url
     cd "$work/artemis"
-    # The options of the Artemis image, with less memory, because the simulator runs at the same time.
+    # The options of the Artemis image, with less memory, because the build and the simulator run at the same time.
     exec "$java_home/bin/java" -Xms512m -Xmx2g \
         -Djdk.tls.ephemeralDHKeySize=2048 -DLC_CTYPE=UTF-8 -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8 \
         --add-modules java.se \
@@ -186,6 +163,6 @@ echo "Artemis is ready."
 
 python3 -I "$repository_root/e2e/setup-test-data.py" "$server_url"
 
-# xcodebuild passes TEST_RUNNER_<NAME> to the tests as <NAME>, also when it runs an .xctestrun file.
+# xcodebuild passes TEST_RUNNER_<NAME> to the tests as <NAME>.
 export TEST_RUNNER_E2E_SERVER_URL=$server_url
-"$repository_root/scripts/test.sh" --products "$products" "$@"
+ARTEMIS_TEST_SCHEME=ArtemisExamCheckE2E "$repository_root/scripts/test.sh" "$@"
