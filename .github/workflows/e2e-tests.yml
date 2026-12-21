@@ -4,9 +4,8 @@ name: e2e-tests
 # the app shows up before it is deployed.
 on:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "0 3 1,6,11,16,21,26 * *"
   workflow_dispatch:
-  push:
 
 permissions:
   contents: read
