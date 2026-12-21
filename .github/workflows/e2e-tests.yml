@@ -19,7 +19,7 @@ concurrency:
 jobs:
   e2e-tests:
     # The Mac agent needs Docker (for example Docker Desktop or OrbStack) to run Artemis.
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-latest
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
