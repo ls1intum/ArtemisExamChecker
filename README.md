@@ -43,6 +43,8 @@ The UI tests in `ArtemisExamCheckE2ETests` (scheme `ArtemisExamCheckE2E`) run th
 scripts/e2e-test.sh      # E2E_KEEP_SERVER=1 keeps the server running afterwards
 ```
 
+The script first builds the tests (`scripts/test.sh --build-only build/e2e-products`), and only then starts the server. The build and the test run can also happen on different Macs with the same version of Xcode: copy the folder, keeping its symbolic links (for example as a tar), and run `scripts/e2e-test.sh --products build/e2e-products`, which skips the build.
+
 The script runs Artemis without Docker. `e2e/download-artemis.py` takes the jar out of the latest develop image of Artemis, and the script starts it with JDK 25 and an empty PostgreSQL database (Homebrew's `postgresql@18`; the admin is `artemis_admin`). `e2e/setup-test-data.py` then creates the test data:
 
 - an instructor, who logs in to the app
@@ -66,10 +68,10 @@ To add a text, add a key to the catalog (`extractionState` `manual`, state `tran
 
 ## Continuous integration
 
-GitHub Actions run on the self-hosted Mac agent and need no Ruby or fastlane:
+GitHub Actions run on the self-hosted Mac agent, except the end-to-end tests, and need no Ruby or fastlane:
 
 - Every push and pull request runs the tests, SwiftLint, the warnings check, an archive with the App Store export and Apple's validation of the IPA (`build-and-test-ios-app.yml`).
-- Every day at 03:00 UTC, and on demand, the end-to-end tests run against the latest develop version of Artemis (`e2e-tests.yml`). The agent needs Homebrew, which the workflow uses to install PostgreSQL if it is missing.
+- Every day at 03:00 UTC, and on demand, the end-to-end tests run against the latest develop version of Artemis (`e2e-tests.yml`). The self-hosted agent builds them, and a GitHub-hosted Mac (`xcode-27`) with the same Xcode runs them with the prebuilt app, so the server never shares the agent. The workflow installs PostgreSQL there with Homebrew.
 - Every push to `develop` then uploads the IPA to TestFlight (`release-ios-app.yml`, `scripts/upload-testflight.sh`).
 - The build number is the date and time of the build. Signing is automatic with the App Store Connect API key in the secrets `IOS_APP_STORE_CONNECT_API_KEY_KEY_ID`, `IOS_APP_STORE_CONNECT_API_KEY_ISSUER_ID` and `IOS_APP_STORE_CONNECT_API_KEY_PASSWORD` (the base64 encoded `.p8` file on one line).
 - Pull requests from forks are not built on the agent. Someone with write access pushes them to a branch of this repository first.

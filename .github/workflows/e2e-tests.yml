@@ -12,13 +12,52 @@ permissions:
   contents: read
 
 concurrency:
-  # The server uses fixed ports and folders on the agent, so only one run at a time.
+  # The build keeps its derived data in a fixed folder on the self-hosted agent, so only one run at a time.
   group: e2e-tests
   cancel-in-progress: false
 
 jobs:
-  e2e-tests:
-    # Artemis runs as a plain Java process with a PostgreSQL of Homebrew on the Mac agent, without Docker.
+  build:
+    # The self-hosted agent keeps the derived data between runs, so the build is incremental.
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select compatible Xcode and print versions
+        run: |
+          test -d "$DEVELOPER_DIR"
+          scripts/select-ci-xcode.sh iphonesimulator
+          echo "ARTEMIS_DERIVED_DATA=$HOME/Library/Caches/artemis-exam-checker-ci/e2e-derived-data" >> "$GITHUB_ENV"
+
+      - name: Build the end-to-end tests
+        run: ARTEMIS_TEST_SCHEME=ArtemisExamCheckE2E scripts/test.sh --build-only build/e2e-products
+
+      # A tar keeps the symbolic links and permissions of the app bundles, which the artifact zip would lose.
+      - name: Pack the built tests
+        run: tar -czf build/e2e-products.tar.gz -C build e2e-products
+
+      - name: Upload the built tests
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-products
+          path: build/e2e-products.tar.gz
+          retention-days: 1
+
+      - name: Upload build logs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-build-logs
+          path: build/test-results/
+          retention-days: 14
+
+  test:
+    needs: build
+    # Artemis runs as a plain Java process with a PostgreSQL of Homebrew on a new GitHub-hosted Mac, without Docker.
+    # It needs the version of Xcode the build job used.
     runs-on: xcode-27
     timeout-minutes: 60
     env:
@@ -30,9 +69,6 @@ jobs:
         run: |
           test -d "$DEVELOPER_DIR"
           scripts/select-ci-xcode.sh iphonesimulator
-          echo "ARTEMIS_DERIVED_DATA=$HOME/Library/Caches/artemis-exam-checker-ci/e2e-derived-data" >> "$GITHUB_ENV"
-          # The checkout removes the build folder, so the jar of Artemis is kept in the cache folder of the user.
-          echo "E2E_CACHE_DIR=$HOME/Library/Caches/artemis-exam-checker-ci/e2e-artemis" >> "$GITHUB_ENV"
 
       - name: Set up the JDK of Artemis
         uses: actions/setup-java@v6
@@ -45,8 +81,17 @@ jobs:
           brew list --versions postgresql@18 || brew install postgresql@18
           echo "E2E_POSTGRES_BIN=$(brew --prefix postgresql@18)/bin" >> "$GITHUB_ENV"
 
+      - name: Download the built tests
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-products
+          path: build
+
+      - name: Unpack the built tests
+        run: tar -xzf build/e2e-products.tar.gz -C build
+
       - name: Run the end-to-end tests against Artemis develop
-        run: scripts/e2e-test.sh
+        run: scripts/e2e-test.sh --products build/e2e-products
 
       - name: Upload test results
         if: ${{ always() }}
