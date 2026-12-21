@@ -19,7 +19,7 @@ concurrency:
 jobs:
   e2e-tests:
     # Artemis runs as a plain Java process with a PostgreSQL of Homebrew on the Mac agent, without Docker.
-    runs-on: macos-27
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
