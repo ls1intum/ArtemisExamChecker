@@ -1,7 +1,6 @@
 name: e2e-tests
 
-# Runs the app against the latest develop version of Artemis once a day, so that a change of the server that breaks
-# the app shows up before it is deployed.
+# Runs the app against the latest develop version of Artemis every few days.
 on:
   schedule:
     - cron: "0 3 1,6,11,16,21,26 * *"
