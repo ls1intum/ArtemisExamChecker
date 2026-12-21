@@ -12,14 +12,14 @@ permissions:
   contents: read
 
 concurrency:
-  # The server uses fixed container, volume and port names, so only one run at a time.
+  # The server uses fixed ports and folders on the agent, so only one run at a time.
   group: e2e-tests
   cancel-in-progress: false
 
 jobs:
   e2e-tests:
-    # The Mac agent needs Docker (for example Docker Desktop or OrbStack) to run Artemis.
-    runs-on: macos-latest
+    # Artemis runs as a plain Java process with a PostgreSQL of Homebrew on the Mac agent, without Docker.
+    runs-on: [self-hosted, macOS]
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
@@ -31,11 +31,19 @@ jobs:
           test -d "$DEVELOPER_DIR"
           scripts/select-ci-xcode.sh iphonesimulator
           echo "ARTEMIS_DERIVED_DATA=$HOME/Library/Caches/artemis-exam-checker-ci/e2e-derived-data" >> "$GITHUB_ENV"
+          # The checkout removes the build folder, so the jar of Artemis is kept in the cache folder of the user.
+          echo "E2E_CACHE_DIR=$HOME/Library/Caches/artemis-exam-checker-ci/e2e-artemis" >> "$GITHUB_ENV"
 
-      - name: Print the Docker version
+      - name: Set up the JDK of Artemis
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install PostgreSQL if needed
         run: |
-          docker version
-          docker compose version
+          brew list --versions postgresql@18 || brew install postgresql@18
+          echo "E2E_POSTGRES_BIN=$(brew --prefix postgresql@18)/bin" >> "$GITHUB_ENV"
 
       - name: Run the end-to-end tests against Artemis develop
         run: scripts/e2e-test.sh

@@ -81,6 +81,3 @@ iOSInjectionProject/
 # CI build products
 .DerivedData/
 .SwiftPackages/
-
-# Written by e2e/fetch-artemis-versions.sh
-e2e/.env
