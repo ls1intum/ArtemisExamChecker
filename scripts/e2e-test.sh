@@ -140,7 +140,7 @@ echo "Starting Artemis at $server_url."
         --add-opens java.base/sun.nio.ch=ALL-UNNAMED \
         --add-opens java.management/sun.management=ALL-UNNAMED \
         --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED \
-        -jar "$cache/Artemis.jar"
+        -jar "$cache/app/Artemis.jar"
 ) > "$work/artemis.log" 2>&1 &
 echo $! > "$work/artemis.pid"
 
