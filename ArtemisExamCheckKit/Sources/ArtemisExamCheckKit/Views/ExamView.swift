@@ -11,12 +11,16 @@ import SwiftUI
 
 struct ExamView: View {
     @State var viewModel: ExamViewModel
+    @State private var supervisionViewModel: ExamSupervisionViewModel
 
     @State private var unsavedUserAlert = false
     @State private var nextSelectedStudent: ExamUser?
 
+    @Environment(\.scenePhase) private var scenePhase
+
     init(exam: Exam) {
         self._viewModel = State(initialValue: ExamViewModel(courseId: exam.course.id, examId: exam.id))
+        self._supervisionViewModel = State(initialValue: ExamSupervisionViewModel(courseId: exam.course.id, examId: exam.id))
     }
 
     var widthPercentage: Double {
@@ -28,6 +32,32 @@ struct ExamView: View {
     }
 
     var body: some View {
+        TabView {
+            Tab("Attendance", systemImage: "checklist") {
+                attendance
+            }
+            if supervisionViewModel.showsWorkflowTab {
+                Tab("Workflow", systemImage: "list.number") {
+                    WorkflowView()
+                        .navigationTitle(title)
+                        .toolbarTitleDisplayMode(.inline)
+                }
+            }
+        }
+        // With a single tab there is nothing to switch, so everyone who does not supervise the exam sees no tab bar.
+        .toolbarVisibility(supervisionViewModel.showsWorkflowTab ? .automatic : .hidden, for: .tabBar)
+        .task {
+            await supervisionViewModel.load()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task {
+                await supervisionViewModel.retryIfFailed()
+            }
+        }
+    }
+
+    private var attendance: some View {
         GeometryReader { proxy in
             NavigationSplitView(columnVisibility: .constant(.doubleColumn)) {
                 DataStateView(data: $viewModel.exam) {

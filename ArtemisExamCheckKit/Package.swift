@@ -29,6 +29,7 @@ let package = Package(
                 .product(name: "Common", package: "artemis-ios-core-modules"),
                 .product(name: "DesignLibrary", package: "artemis-ios-core-modules"),
                 .product(name: "Login", package: "artemis-ios-core-modules"),
+                .product(name: "SharedModels", package: "artemis-ios-core-modules"),
                 .product(name: "UserStore", package: "artemis-ios-core-modules")
             ],
             resources: [
@@ -37,7 +38,11 @@ let package = Package(
             ]),
         .testTarget(
             name: "ArtemisExamCheckKitTests",
-            dependencies: ["ArtemisExamCheckKit"])
+            dependencies: [
+                "ArtemisExamCheckKit",
+                .product(name: "APIClient", package: "artemis-ios-core-modules"),
+                .product(name: "Common", package: "artemis-ios-core-modules")
+            ])
     ],
     swiftLanguageModes: [.v6]
 )
