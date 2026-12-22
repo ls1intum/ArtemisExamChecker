@@ -28,19 +28,16 @@ final class ExamCheckE2ETests: XCTestCase {
 
     // MARK: - Tests
 
-    func test1LoginWithCustomInstance() {
+    func testLoginAndExamList() {
         XCTAssertTrue(loginScreenIsShown(), "The test needs a new simulator, on which the app starts logged out.")
         login()
         examListTitle.assertExists()
-    }
 
-    func test2ExamListShowsTestExam() {
-        loginIfNeeded()
         app.staticTexts[E2EConfiguration.examTitle].assertExists(timeout: serverTimeout, "The test exam is not in the exam list.")
         app.staticTexts["\(E2EConfiguration.courseTitle): "].assertExists(timeout: 5, "The course of the test exam is not shown.")
     }
 
-    func test3OpenExamShowsStudentsWithSeats() {
+    func testExamShowsStudentsWithSeats() {
         openExam()
         // In the list, the progress shows how many students of the selected rooms signed.
         app.staticTexts["Progress: 0 / \(E2EConfiguration.numberOfStudents)"].assertExists()
@@ -52,7 +49,7 @@ final class ExamCheckE2ETests: XCTestCase {
         XCTAssertEqual(seats.count, E2EConfiguration.numberOfStudents, "Not every student has a room and a seat.")
     }
 
-    func test4CheckInStudentWithCorrectDetails() {
+    func testCheckInStudentWithCorrectDetails() {
         openExam()
         let student = E2EConfiguration.correctStudent
         selectStudent(student)
@@ -66,7 +63,7 @@ final class ExamCheckE2ETests: XCTestCase {
         assertCounters(correct: 1, incorrect: 0, signatures: 1)
     }
 
-    func test5CheckInStudentWithIncorrectDetails() {
+    func testCheckInStudentWithIncorrectDetails() {
         openExam()
         let student = E2EConfiguration.incorrectStudent
         selectStudent(student)
