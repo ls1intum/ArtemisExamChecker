@@ -126,6 +126,8 @@ echo "Starting Artemis at $server_url."
     . "$repository_root/e2e/artemis_e2e_config.env"
     set +a
     export SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:$postgres_port/Artemis?sslmode=disable"
+    # Only this machine may reach the server, because it accepts the default admin.
+    export SERVER_ADDRESS=127.0.0.1
     export SERVER_PORT=$port
     export SERVER_URL=$server_url
     cd "$work/artemis"
