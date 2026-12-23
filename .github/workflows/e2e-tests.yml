@@ -5,6 +5,7 @@ on:
   schedule:
     - cron: "0 3 1,6,11,16,21,26 * *"
   workflow_dispatch:
+  push:
 
 permissions:
   contents: read
@@ -21,6 +22,8 @@ jobs:
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    outputs:
+      tests-failed: ${{ steps.failed-tests.outputs.tests-failed }}
     steps:
       - uses: actions/checkout@v7
 
@@ -46,6 +49,15 @@ jobs:
       - name: Run the end-to-end tests against Artemis develop
         run: scripts/e2e-test.sh
 
+      # The step above also fails when, for example, the build or the start of Artemis fails. Only a failed test case counts.
+      - name: Check for failed test cases
+        id: failed-tests
+        if: ${{ failure() }}
+        run: |
+          if grep -E "^[[:space:]]*Test [Cc]ase .* failed" build/test-results/logs/test.log; then
+            echo "tests-failed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload test results
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
@@ -53,3 +65,24 @@ jobs:
           name: e2e-test-results
           path: build/test-results/
           retention-days: 14
+
+  report-failure:
+    needs: e2e-tests
+    if: ${{ !cancelled() && needs.e2e-tests.outputs.tests-failed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Create an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '%s\n' \
+            "The end-to-end tests failed against the latest develop version of Artemis." \
+            "" \
+            "- **Date:** $(date -u '+%Y-%m-%d %H:%M UTC')" \
+            "- **Workflow run and logs:** $RUN_URL" |
+            gh issue create --title "E2E Tests failed against Artemis develop" --assignee anian03 --body-file -

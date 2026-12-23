@@ -69,7 +69,7 @@ To add a text, add a key to the catalog (`extractionState` `manual`, state `tran
 GitHub Actions run on the self-hosted Mac agent and need no Ruby or fastlane:
 
 - Every push and pull request runs the tests, SwiftLint, the warnings check, an archive with the App Store export and Apple's validation of the IPA (`build-and-test-ios-app.yml`).
-- Every day at 03:00 UTC, and on demand, the end-to-end tests run against the latest develop version of Artemis (`e2e-tests.yml`). The agent needs Homebrew, which the workflow uses to install PostgreSQL if it is missing.
+- Every five days at 03:00 UTC, and on demand, the end-to-end tests run against the latest develop version of Artemis (`e2e-tests.yml`). The agent needs Homebrew, which the workflow uses to install PostgreSQL if it is missing. If a test case fails, the workflow creates an issue with a link to the run.
 - Every push to `develop` then uploads the IPA to TestFlight (`release-ios-app.yml`, `scripts/upload-testflight.sh`).
 - The build number is the date and time of the build. Signing is automatic with the App Store Connect API key in the secrets `IOS_APP_STORE_CONNECT_API_KEY_KEY_ID`, `IOS_APP_STORE_CONNECT_API_KEY_ISSUER_ID` and `IOS_APP_STORE_CONNECT_API_KEY_PASSWORD` (the base64 encoded `.p8` file on one line).
 - Pull requests from forks are not built on the agent. Someone with write access pushes them to a branch of this repository first.

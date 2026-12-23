@@ -77,6 +77,7 @@ final class ExamCheckE2ETests: XCTestCase {
 
         reopenExam()
         assertCounters(correct: 1, incorrect: 1, signatures: 2)
+        assertCounters(correct: 500, incorrect: 1, signatures: 2)
     }
 
     // MARK: - Steps
