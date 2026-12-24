@@ -5,7 +5,6 @@ on:
   schedule:
     - cron: "0 3 1,6,11,16,21,26 * *"
   workflow_dispatch:
-  push:
 
 permissions:
   contents: read
@@ -85,4 +84,4 @@ jobs:
             "" \
             "- **Date:** $(date -u '+%Y-%m-%d %H:%M UTC')" \
             "- **Workflow run and logs:** $RUN_URL" |
-            gh issue create --title "E2E Tests failed against Artemis develop" --assignee anian03 --body-file -
+            gh issue create --title "E2E Tests failed against Artemis develop" --assignee krusche --body-file -

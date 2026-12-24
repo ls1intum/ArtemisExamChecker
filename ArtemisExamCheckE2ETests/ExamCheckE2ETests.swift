@@ -13,6 +13,8 @@ import XCTest
 /// `scripts/e2e-test.sh` runs them on a new simulator, so the first test starts logged out. XCTest runs the tests in
 /// the order of their names, and the later ones log in again only if the app shows the login screen. Each check-in
 /// changes the server, so the tests need a server with fresh data on every run.
+///
+/// Note: Tests are executed in alphabetical order!
 @MainActor
 final class ExamCheckE2ETests: XCTestCase {
     private var app: XCUIApplication!
@@ -28,7 +30,7 @@ final class ExamCheckE2ETests: XCTestCase {
 
     // MARK: - Tests
 
-    func testLoginAndExamList() {
+    func test01LoginAndExamList() {
         XCTAssertTrue(loginScreenIsShown(), "The test needs a new simulator, on which the app starts logged out.")
         login()
         examListTitle.assertExists()
@@ -37,7 +39,7 @@ final class ExamCheckE2ETests: XCTestCase {
         app.staticTexts["\(E2EConfiguration.courseTitle): "].assertExists(timeout: 5, "The course of the test exam is not shown.")
     }
 
-    func testExamShowsStudentsWithSeats() {
+    func test02ExamShowsStudentsWithSeats() {
         openExam()
         // In the list, the progress shows how many students of the selected rooms signed.
         app.staticTexts["Progress: 0 / \(E2EConfiguration.numberOfStudents)"].assertExists()
@@ -49,7 +51,7 @@ final class ExamCheckE2ETests: XCTestCase {
         XCTAssertEqual(seats.count, E2EConfiguration.numberOfStudents, "Not every student has a room and a seat.")
     }
 
-    func testCheckInStudentWithCorrectDetails() {
+    func test03CheckInStudentWithCorrectDetails() {
         openExam()
         let student = E2EConfiguration.correctStudent
         selectStudent(student)
@@ -63,7 +65,7 @@ final class ExamCheckE2ETests: XCTestCase {
         assertCounters(correct: 1, incorrect: 0, signatures: 1)
     }
 
-    func testCheckInStudentWithIncorrectDetails() {
+    func test04CheckInStudentWithIncorrectDetails() {
         openExam()
         let student = E2EConfiguration.incorrectStudent
         selectStudent(student)
@@ -77,7 +79,6 @@ final class ExamCheckE2ETests: XCTestCase {
 
         reopenExam()
         assertCounters(correct: 1, incorrect: 1, signatures: 2)
-        assertCounters(correct: 500, incorrect: 1, signatures: 2)
     }
 
     // MARK: - Steps
