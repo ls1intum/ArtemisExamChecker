@@ -3,6 +3,9 @@
 #
 #   test.sh [--clean] [XCODEBUILD_ARGUMENT...]
 #
+# ARTEMIS_TEST_SCHEME (default: ArtemisExamCheck) selects the scheme whose tests run. scripts/e2e-test.sh sets it to
+# ArtemisExamCheckE2E for the end-to-end tests, which need a server.
+#
 # The build is incremental. ARTEMIS_DERIVED_DATA (default: build/test-derived-data) keeps what was built between runs, so
 # a run after a small change takes seconds to compile. It is built from scratch with --clean and when it is older than
 # a week, so that the warnings check sees every file now and then. Further arguments go to the test run, for example
@@ -11,6 +14,9 @@ set -euo pipefail
 
 repository_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 derived_data=${ARTEMIS_DERIVED_DATA:-$repository_root/build/test-derived-data}
+scheme=${ARTEMIS_TEST_SCHEME:-ArtemisExamCheck}
+result_bundle=ArtemisExamCheckKitTests.xcresult
+[ "$scheme" = ArtemisExamCheck ] || result_bundle="$scheme.xcresult"
 results="$repository_root/build/test-results"
 architecture=$(uname -m)
 
@@ -109,7 +115,7 @@ run_xcodebuild() {
 cd "$repository_root"
 common=(
     -project ArtemisExamCheck.xcodeproj
-    -scheme ArtemisExamCheck
+    -scheme "$scheme"
     -derivedDataPath "$derived_data"
     -destination "platform=iOS Simulator,id=$simulator,arch=$architecture"
     -skipMacroValidation -skipPackagePluginValidation
@@ -127,5 +133,5 @@ fi
 boot_pid=""
 
 run_xcodebuild test.log test-without-building "${common[@]}" \
-    -parallel-testing-enabled NO -resultBundlePath "$results/ArtemisExamCheckKitTests.xcresult" "$@"
+    -parallel-testing-enabled NO -resultBundlePath "$results/$result_bundle" "$@"
 "$repository_root/scripts/check-build-warnings.sh" "$results/logs/*.log"

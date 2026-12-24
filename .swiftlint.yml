@@ -1,6 +1,7 @@
 included:
   - ArtemisExamCheck
   - ArtemisExamCheckKit
+  - ArtemisExamCheckE2ETests
 excluded:
   - Tests/SwiftLintFrameworkTests/Resources
 analyzer_rules:

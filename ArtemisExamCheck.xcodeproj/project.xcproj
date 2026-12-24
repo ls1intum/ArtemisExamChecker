@@ -17,6 +17,7 @@
       "path": "ArtemisExamCheck",
       "children": [
         { "path": "<PROJECT>/scripts" },
+        { "path": "<PROJECT>/e2e" },
         { "path": "<PROJECT>/.gitignore" },
         { "path": "<PROJECT>/.swiftlint.yml" },
         { "path": "<PROJECT>/LICENSE" },
@@ -40,12 +41,27 @@
       ],
     }, {
       "kind": "group",
+      "path": "ArtemisExamCheckE2ETests",
+      "children": [
+        { "path": "E2EConfiguration.swift", "target-membership": [ "ArtemisExamCheckE2ETests/compile-sources" ] },
+        { "path": "ExamCheckE2ETests.swift", "target-membership": [ "ArtemisExamCheckE2ETests/compile-sources" ] },
+        { "path": "XCUIElement+E2E.swift", "target-membership": [ "ArtemisExamCheckE2ETests/compile-sources" ] },
+      ],
+    }, {
+      "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/ArtemisExamCheck.app", "id": "D55C08312975A0E800DC6B80", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/ArtemisExamCheckE2ETests.xctest", "id": "E2E0C0DE0000000000000002", "type": "wrapper.cfbundle", "index": false },
       ],
     },
-    { "kind": "group", "name": "Frameworks" },
+    {
+      "kind": "group",
+      "name": "Frameworks",
+      "children": [
+        { "path": "<SDK>/System/Library/Frameworks/AppIntents.framework", "target-membership": [ "ArtemisExamCheckE2ETests/frameworks" ] },
+      ],
+    },
   ],
   "targets": [
     {
@@ -100,6 +116,32 @@
         "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "TARGETED_DEVICE_FAMILY": "2",
+      },
+    }, {
+      "name": "ArtemisExamCheckE2ETests",
+      "id": "E2E0C0DE0000000000000001",
+      "product": "Products/ArtemisExamCheckE2ETests.xctest",
+      "product-type": "bundle.ui-testing",
+      "test-host-target": "ArtemisExamCheck",
+      "dependencies": [
+        "ArtemisExamCheck",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "CODE_SIGN_STYLE": "Automatic",
+        "DEVELOPMENT_TEAM": "T7PP2KY2B6",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "de.tum.cit.ase.artemis.examsupervision.E2ETests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "SWIFT_EMIT_LOC_STRINGS": "NO",
+        "TARGETED_DEVICE_FAMILY": "2",
+        "TEST_TARGET_NAME": "ArtemisExamCheck",
       },
     },
   ],
